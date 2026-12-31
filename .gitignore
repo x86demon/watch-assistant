@@ -1,0 +1,19 @@
+build/
+.gradle/
+.kotlin/
+.idea/
+local.properties
+*.apk
+*.jks
+*.keystore
+*signing*.properties
+*key*.txt
+recordings/
+*.opus80
+
+# Made by native/get.sh and native/build.sh
+/native/deps/
+/app/src/main/jniLibs/
+/app/src/main/assets/*.tzf
+/app/src/main/assets/*.onnx
+/app/src/main/assets/*.bin
