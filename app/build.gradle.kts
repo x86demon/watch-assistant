@@ -9,7 +9,7 @@ android {
     namespace = "dev.watchvoice.assistant"
     compileSdk = 36
     buildToolsVersion = "36.0.0"
-    defaultConfig { applicationId = "dev.watchvoice.assistant"; minSdk = 31; targetSdk = 36; versionCode = 2; versionName = "0.2-alpha"; ndk { abiFilters += "arm64-v8a" } }
+    defaultConfig { applicationId = "dev.watchvoice.assistant"; minSdk = 31; targetSdk = 36; versionCode = 3; versionName = "0.2.1-alpha"; ndk { abiFilters += "arm64-v8a" } }
     // The key of the releases is not in the repository. WATCH_ASSISTANT_SIGNING names a file with storeFile, storePassword and keyAlias.
     // Without it the release is signed with the debug key of this computer. A release is not debuggable, so the keys in it cannot be read over USB.
     val signing = providers.environmentVariable("WATCH_ASSISTANT_SIGNING").orNull?.let(::File)

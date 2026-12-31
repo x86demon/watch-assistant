@@ -48,6 +48,23 @@ class AssistantTest {
         assertEquals(0, asked.last().first) // too long ago
     }
 
+    @Test fun forgets() {
+        speak()
+        wait { turns.size == 1 }
+        main.submit { a.forget() }.get()
+        val asking = CountDownLatch(1); val go = CountDownLatch(1)
+        reply = { asking.countDown(); go.await(); "late" }
+        speak()
+        assertTrue(asking.await(5, TimeUnit.SECONDS))
+        main.submit { a.forget() }.get(); go.countDown()
+        wait { sent.last() == "262 late" }
+        Thread.sleep(300)
+        assertEquals(1, turns.size) // cleared while it was asked
+        reply = { "new" }; speak()
+        wait { turns.size == 2 }
+        assertEquals(listOf(0, 0, 0), asked.map { it.first })
+    }
+
     @Test fun silence() {
         take(1); repeat(61) { take(2, 0) }
         wait { sent.size == 3 }

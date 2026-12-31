@@ -31,6 +31,7 @@ class Assistant(
     private var job: Job? = null
     private var voice = Channel<ByteArray>(Channel.UNLIMITED)
     private val memory = ArrayDeque<Turn>()
+    private var cleared = 0
     private var last = 0L
     private var spoken = "en"
 
@@ -45,7 +46,8 @@ class Assistant(
 
     fun stop() { job?.cancel(); job = null; stage(Stage.IDLE) }
 
-    fun forget() = memory.clear()
+    /** Also the question that is being answered now stays out of the memory. */
+    fun forget() { memory.clear(); cleared++ }
 
     private fun start() {
         job?.cancel()
@@ -73,12 +75,15 @@ class Assistant(
         delay(200) // the watch gets the end of listening first
         if (said.isBlank()) return withContext(work) { send(TEXT, Words.nothing(spoken)) }
         if (clock() - last > FORGET) memory.clear()
+        val before = cleared
         val answer = try { withContext(work) { Words.forWatch(ask(memory.toList(), said)) } } catch (e: AskFailed) {
             val why = Words.trouble(e.trouble, spoken)
             withContext(work) { send(TEXT, why) }
-            return done(said, why)
+            if (before == cleared) done(said, why)
+            return
         }
         withContext(work) { send(TEXT, answer) }
+        if (before != cleared) return
         memory += Turn(said, answer)
         if (memory.size > KEEP) memory.removeFirst()
         last = clock()

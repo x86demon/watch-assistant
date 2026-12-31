@@ -101,6 +101,7 @@ class AssistantService : Service() {
             },
             { question, answer -> app.heard(question, answer) },
         )
+        app.forget = assistant::forget
         ContextCompat.registerReceiver(this, radio, IntentFilter(BluetoothDevice.ACTION_ACL_CONNECTED).apply { addAction(BluetoothAdapter.ACTION_STATE_CHANGED) }, ContextCompat.RECEIVER_EXPORTED)
         scope.launch { withContext(work) { runCatching { ears() }.onFailure { note("speech models: $it") } } }
         scope.launch { keep() }
@@ -172,7 +173,7 @@ class AssistantService : Service() {
     }
 
     override fun onDestroy() {
-        if (running) { unregisterReceiver(radio); assistant.stop() }
+        if (running) { unregisterReceiver(radio); assistant.stop(); app.forget = {} }
         scope.cancel()
         runCatching { socket?.close() }
         // After whatever still uses the models.

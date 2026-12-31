@@ -46,7 +46,9 @@ class App : Application() {
     fun save(s: Secret, text: String) = secrets.save(s, text).also { ok -> if (ok) state.update { if (s == Secret.WATCH) it.copy(watchKey = true) else it.copy(geminiKey = true) } }
     fun languages(all: List<String>) { settings.edit { putString("languages", all.joinToString(",")) }; state.update { it.copy(languages = all) } }
     fun longer(yes: Boolean) { settings.edit { putBoolean("longer", yes) }; state.update { it.copy(longer = yes) } }
-    fun clear() = state.update { it.copy(turns = emptyList(), stage = if (it.stage == Stage.ANSWERED) Stage.IDLE else it.stage) }
+    /** What the running assistant remembers goes too, so that it is not sent with the next question. */
+    var forget: () -> Unit = {}
+    fun clear() { forget(); state.update { it.copy(turns = emptyList(), stage = if (it.stage == Stage.ANSWERED) Stage.IDLE else it.stage) } }
     fun refused() = state.update { it.copy(link = Link.NOT_ALLOWED) }
     fun heard(question: String, answer: String) = state.update { it.copy(turns = (it.turns + Turn(question, answer)).takeLast(50)) }
 }
